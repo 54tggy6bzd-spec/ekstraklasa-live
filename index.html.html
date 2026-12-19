@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#07111f">
+<title>Ekstraklasa LIVE — Symulator</title>
+<style>
+:root{color-scheme:dark;--bg:#07111f;--panel:#101e31;--panel2:#172941;--line:#263c56;--muted:#9bb0c8;--green:#42e3a2;--white:#f4f8ff;--gold:#ffd166}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top,#142d49 0,#07111f 55%);color:var(--white);font:15px system-ui,-apple-system,Segoe UI,sans-serif}
+header{padding:22px 16px 14px;max-width:1100px;margin:auto}h1{font-size:clamp(25px,5vw,40px);margin:0;letter-spacing:.04em}header p{color:var(--muted);margin:6px 0}
+.wrap{max-width:1100px;margin:auto;padding:0 14px 40px}.top{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:12px 0}
+.stat,.panel,.match{background:linear-gradient(145deg,var(--panel),#0d1929);border:1px solid var(--line);border-radius:16px}.stat{padding:13px}.stat b{display:block;font-size:25px}.stat small,.muted{color:var(--muted)}
+nav{display:flex;gap:8px;margin:16px 0;flex-wrap:wrap}button,select{font:inherit;border:1px solid var(--line);border-radius:12px;background:var(--panel2);color:var(--white);padding:11px 14px}button{cursor:pointer;font-weight:650}button.primary{background:var(--green);color:#062018;border:0}button:disabled{opacity:.45;cursor:not-allowed}.tab.active{border-color:var(--green);color:var(--green)}
+.controls{display:flex;gap:9px;flex-wrap:wrap;align-items:center;margin:12px 0}.progress{height:9px;background:#1b3048;border-radius:20px;overflow:hidden;margin:12px 0}.progress>div{height:100%;width:0;background:linear-gradient(90deg,var(--green),#75b8ff);transition:width .2s}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.match{padding:14px}.match .teams{display:flex;justify-content:space-between;align-items:center;gap:8px;font-weight:700}.score{font-size:28px;font-weight:850;font-variant-numeric:tabular-nums;white-space:nowrap}.match small{color:var(--muted)}.goal{color:var(--gold);font-size:12px;margin-top:8px;min-height:17px}
+.panel{padding:15px;margin-top:14px}.tablewrap{overflow:auto}table{width:100%;border-collapse:collapse;min-width:520px}td,th{text-align:left;padding:9px;border-bottom:1px solid var(--line);font-size:13px}th{color:var(--muted);font-weight:600}.pts{color:var(--green);font-weight:800}.notice{font-size:12px;color:var(--muted);line-height:1.5}.hidden{display:none}.pill{display:inline-block;padding:4px 8px;border-radius:20px;background:#183c37;color:var(--green);font-size:11px;font-weight:700}
+@media(max-width:720px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.top{grid-template-columns:repeat(3,1fr)}}
+@media(max-width:420px){.grid{grid-template-columns:1fr}.stat b{font-size:20px}.stat{padding:10px}}
+</style></head>
+<body>
+<header><h1>⚽ EKSTRAKLASA <span style="color:var(--green)">LIVE</span></h1><p>Losowy symulator ligi · tryb demonstracyjny</p></header>
+<div class="wrap">
+ <div class="top">
+  <div class="stat"><small>SEZON</small><b id="season">1</b><small>niekończący się</small></div>
+  <div class="stat"><small>KOLEJKA</small><b id="round">1 / 34</b><small id="status">Gotowy do startu</small></div>
+  <div class="stat"><small>CZAS MECZU</small><b id="clock">00′</b><small>90 minut = 2 minuty</small></div>
+ </div>
+ <nav><button class="tab active" data-tab="matches">Mecze</button><button class="tab" data-tab="table">Tabela</button><button class="tab" data-tab="settings">Ustawienia</button></nav>
+ <section id="matches">
+  <div class="controls"><button class="primary" id="start">▶ Start automatyczny</button><button id="next">Losuj kolejkę</button><button id="stop" disabled>Ⅱ Pauza</button><button id="reset">Reset sezonu</button></div>
+  <div class="progress"><div id="bar"></div></div>
+  <div class="muted" id="roundLabel">Kolejka 1 · 9 spotkań</div>
+  <div class="grid" id="fixtures"></div>
+  <div class="panel"><b>Ostatnie wydarzenia</b><div id="feed" class="notice" style="margin-top:8px">Po rozpoczęciu symulacji pojawią się tu gole i wyniki.</div></div>
+ </section>
+ <section id="table" class="hidden"><div class="panel"><b>🏆 Tabela ligowa</b><div class="tablewrap"><table><thead><tr><th>#</th><th>Klub</th><th>M</th><th>W</th><th>R</th><th>P</th><th>BZ:BS</th><th>PKT</th></tr></thead><tbody id="standings"></tbody></table></div></div></section>
+ <section id="settings" class="hidden"><div class="panel"><b>Ustawienia symulacji</b><p class="muted">Długość kolejki</p><select id="duration"><option value="120">2 minuty</option><option value="60">1 minuta</option><option value="180">3 minuty</option><option value="300">5 minut</option></select><p class="muted">Automatyczny restart po 34. kolejce rozpoczyna nowy sezon.</p><label><input type="checkbox" id="autoloop" checked> Automatycznie rozpoczynaj kolejny sezon</label><p class="notice">Drużyny w tej wersji są przykładową listą roboczą. Przed transmisją sprawdź oficjalny skład ligi na sezon 2026/27. Wyniki, strzelcy i zdarzenia są fikcyjne. Aplikacja nie łączy się jeszcze z TikTok LIVE ani z czatem.</p></div></section>
+ <p class="notice">Wskazówka: włącz ekran na stałe podczas symulacji. Zamknięcie karty lub uśpienie urządzenia może zatrzymać odliczanie. To prototyp lokalny — nie jest jeszcze gotową nakładką transmisyjną.</p>
+</div>
+<script>
+const teams=["Cracovia","GKS Katowice","Górnik Zabrze","Jagiellonia","Korona Kielce","Lech Poznań","Legia Warszawa","Motor Lublin","Piast Gliwice","Pogoń Szczecin","Radomiak","Raków Częstochowa","Śląsk Wrocław","Wieczysta","Wisła Kraków","Wisła Płock","Widzew Łódź","Zagłębie Lubin"];
+let season=1,round=1,elapsed=0,duration=120000,running=false,interval=null,matches=[],history=[],standings={},lastTick=0;
+const $=id=>document.getElementById(id);
+function blankTable(){standings={};teams.forEach(t=>standings[t]={name:t,mp:0,w:0,d:0,l:0,gf:0,ga:0,pts:0});}
+function shuffle(a){a=[...a];for(let i=a.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function makeRound(){let s=shuffle(teams);matches=[];for(let i=0;i<18;i+=2)matches.push({home:s[i],away:s[i+1],h:0,a:0,events:[],done:false});elapsed=0;render();updateStats()}
+function render(){ $('fixtures').innerHTML=matches.map((m,i)=>`<article class="match"><small>MECZ ${i+1}</small><div class="teams"><span>${m.home}</span><span class="score">${m.h} : ${m.a}</span></div><div class="teams"><span>${m.away}</span><span class="pill">${m.done?'KONIEC':running?`${Math.floor(elapsed/duration*90)}′`:'OCZEKUJE'}</span></div><div class="goal">${m.events.slice(-2).join(' · ')||'—'}</div></article>`).join('');}
+function updateStats(){$('season').textContent=season;$('round').textContent=`${round} / 34`;$('clock').textContent=String(Math.min(90,Math.floor(elapsed/duration*90))).padStart(2,'0')+"′";$('bar').style.width=(elapsed/duration*100)+"%";$('roundLabel').textContent=`Kolejka ${round} · 9 spotkań`;$('status').textContent=running?'Mecze trwają':matches.every(m=>m.done)?'Kolejka zakończona':'Gotowy do startu';}
+function scoreEvent(m){const minute=Math.floor(elapsed/duration*90);if(Math.random()<.13){let home=Math.random()<.5;m[home?'h':'a']++;let team=home?m.home:m.away;let ev=`${minute}′ GOL: ${team}`;m.events.push(ev);$('feed').innerHTML=ev+'<br>'+ $('feed').innerHTML;}}
+function finishRound(){running=false;clearInterval(interval);matches.forEach(m=>{let h=standings[m.home],a=standings[m.away];h.mp++;a.mp++;h.gf+=m.h;h.ga+=m.a;a.gf+=m.a;a.ga+=m.h;if(m.h>m.a){h.w++;h.pts+=3;a.l++}else if(m.h<m.a){a.w++;a.pts+=3;h.l++}else{h.d++;a.d++;h.pts++;a.pts++}m.done=true;});history.push(matches.map(m=>({...m})));$('feed').innerHTML=`Koniec kolejki ${round}. Tabela została zaktualizowana.<br>`+$('feed').innerHTML;render();updateStats();$('stop').disabled=true;$('start').disabled=false;if(round===34){if($('autoloop').checked){season++;round=1;blankTable();history=[];$('feed').innerHTML=`Rozpoczyna się sezon ${season}.<br>`+$('feed').innerHTML;makeRound();start()}else{$('status').textContent='Sezon zakończony'}}else{round++;makeRound();}}
+function tick(){let now=Date.now();elapsed+=Math.max(0,now-lastTick);lastTick=now;if(elapsed>=duration){elapsed=duration;matches.forEach(m=>m.done=true);render();updateStats();finishRound();return}matches.forEach(m=>{if(Math.random()<.11)scoreEvent(m)});render();updateStats();}
+function start(){if(running)return;if(matches.every(m=>m.done))makeRound();running=true;lastTick=Date.now();$('start').disabled=true;$('stop').disabled=false;interval=setInterval(tick,1000);updateStats()}
+function pause(){running=false;clearInterval(interval);$('start').disabled=false;$('stop').disabled=true;updateStats()}
+function tableRender(){let arr=Object.values(standings).sort((a,b)=>b.pts-a.pts||(b.gf-b.ga)-(a.gf-a.ga)||b.gf-a.gf);$('standings').innerHTML=arr.map((t,i)=>`<tr><td>${i+1}</td><td>${t.name}</td><td>${t.mp}</td><td>${t.w}</td><td>${t.d}</td><td>${t.l}</td><td>${t.gf}:${t.ga}</td><td class="pts">${t.pts}</td></tr>`).join('')}
+document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x===b));['matches','table','settings'].forEach(s=>$(s).classList.toggle('hidden',s!==b.dataset.tab));if(b.dataset.tab==='table')tableRender()});
+$('start').onclick=start;$('stop').onclick=pause;$('next').onclick=()=>{pause();if(!matches.every(m=>m.done)){matches.forEach(m=>{m.h=Math.floor(Math.random()*5);m.a=Math.floor(Math.random()*5);m.done=true});elapsed=duration;render();finishRound()}else{makeRound();start()}};
+$('reset').onclick=()=>{pause();season=1;round=1;elapsed=0;history=[];blankTable();$('feed').textContent='Sezon zresetowany.';makeRound();};
+$('duration').onchange=e=>{duration=Number(e.target.value)*1000;updateStats()};
+blankTable();makeRound();
+</script></body></html>
